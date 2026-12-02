@@ -118,6 +118,14 @@ open class ModuleGraphExtension @Inject constructor(project: Project) {
     val includeIsolatedModules: Property<Boolean> = objects.property(Boolean::class.java)
 
     /**
+     * Whether to include path-placeholder projects Gradle creates for intermediate folders.
+     *
+     * Folders with no build script and no applied plugin are omitted by default. They still
+     * group nested and flat subgraphs. Set this to `true` to draw them as modules.
+     */
+    val includeEmptyIntermediateModules: Property<Boolean> = objects.property(Boolean::class.java)
+
+    /**
      * Whether to follow transitive project dependencies when building the graph.
      * Defaults to `true` (full dependency closure). Set to `false` to show only
      * direct dependencies of root modules — useful for large multi-module projects.

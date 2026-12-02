@@ -42,6 +42,8 @@ internal class ProjectParserRootModulesTest {
             )
             return listOf(config)
         }
+
+        override fun isConcreteModule(projectPath: ProjectPath): Boolean = true
     }
 
     @Test
