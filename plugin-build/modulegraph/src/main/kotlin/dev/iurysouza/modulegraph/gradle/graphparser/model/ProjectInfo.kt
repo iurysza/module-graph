@@ -23,8 +23,15 @@ internal data class ProjectInfo(
     val externalDependencies: List<String>,
     /** The project dependencies declared per configuration. */
     val configurations: List<GradleProjectConfiguration>,
+    /**
+     * Whether this project is a real module.
+     *
+     * False for path placeholders Gradle creates for intermediate folders that have no build
+     * script and no plugin applied.
+     */
+    val concreteModule: Boolean,
 ) : JavaSerializable {
     companion object {
-        private const val serialVersionUID: Long = 1L
+        private const val serialVersionUID: Long = 2L
     }
 }

@@ -86,6 +86,7 @@ moduleGraphConfig {
     // setStyleByModuleType = true
     // strictMode = false
     // nestingEnabled = true
+    // includeEmptyIntermediateModules = false
 
     // theme = Theme.NEUTRAL
     // Or you can fully customize it by using the BASE theme:
@@ -195,6 +196,7 @@ moduleGraphConfig {
     // rootModulesRegex.set(".*moduleName.*")
     // strictMode.set(false)
     // nestingEnabled.set(true)
+    // includeEmptyIntermediateModules.set(false)
 
     // theme.set(Theme.NEUTRAL) // optional
     // or you can fully customize it by using the BASE theme:
@@ -307,10 +309,29 @@ Optional settings:
     - If not set, all modules are considered root modules, which means the graph will include all modules and their dependencies.
     - This is useful when you want to focus on a specific part of your project's dependency structure.
 -   **includeIsolatedModules**: Whether to include modules with no connections (no dependencies and no dependants) in the graph. Default is `false`.
+- **includeEmptyIntermediateModules**: Whether to include path-placeholder projects that Gradle creates for intermediate folders. Default is `false`. [Read more](#empty-intermediate-projects).
 - **showTransitiveDependencies**: Whether to include transitive project dependencies. Default is `true`.
     - When `true`, the graph includes the full dependency closure of root modules (current behavior).
     - When `false`, only **direct** dependencies of the root modules are shown — useful to simplify large graphs.
     - Most effective together with `rootModulesRegex`.
+
+### Empty intermediate projects
+
+`include(":features:foo:api")` also creates the projects `:features` and `:features:foo`. Those folders are placeholders when they have no `build.gradle` or `build.gradle.kts` of their own (including a custom build file name) and no plugin applied to them. Gradle's built-in help tasks plugin does not count.
+
+The default leaves those placeholders out of the graph. Nodes and dependency edges that would have named them are omitted. A project stays when it has a build script, or when a plugin is applied to it, including a plugin applied from the root build script.
+
+Path grouping stays. Flat and nested subgraphs still follow the module path, so `:features:foo:api` remains inside the `:features` and `:foo` clusters. Projects that already have a build script keep their current nodes and edges.
+
+Set the flag to `true` to draw the placeholder projects again:
+
+```kotlin
+moduleGraphConfig {
+    includeEmptyIntermediateModules.set(true)
+}
+```
+
+A direct dependency on a placeholder is omitted. With `showTransitiveDependencies` left at its default `true`, concrete modules reached through the placeholder are still included.
 
 ### Show only direct dependencies
 

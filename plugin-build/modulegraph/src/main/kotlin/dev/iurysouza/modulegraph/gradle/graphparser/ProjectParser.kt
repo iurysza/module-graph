@@ -63,6 +63,7 @@ internal object ProjectParser {
             moduleExclusionPattern = moduleExclusionPattern,
             projectQuerier = projectQuerier,
             showTransitiveDependencies = config.showTransitiveDependencies,
+            includeEmptyIntermediateModules = config.includeEmptyIntermediateModules,
         )
     }
 
@@ -93,9 +94,13 @@ internal object ProjectParser {
         moduleExclusionPattern: RegexMatcher?,
         projectQuerier: ProjectQuerier,
         showTransitiveDependencies: Boolean,
+        includeEmptyIntermediateModules: Boolean,
     ): ProjectGraph {
         val projectGraph = hashMapOf<Module, List<Module>>()
         val projectPathsParsed = hashSetOf<ProjectPath>()
+
+        fun includeProject(path: ProjectPath): Boolean = includeEmptyIntermediateModules ||
+            projectQuerier.isConcreteModule(path)
 
         fun parseModuleDeps(sourceProjectPath: ProjectPath) {
             // Don't parse projects more than once -
@@ -103,9 +108,17 @@ internal object ProjectParser {
             if (sourceProjectPath in projectPathsParsed) return
             projectPathsParsed.add(sourceProjectPath)
 
+            val sourceIsModule = includeProject(sourceProjectPath)
+
             // Ensure the source module is present in the graph even if it has no dependencies
-            // Skip the Gradle root project path ":" to avoid rendering a stray colon node
-            if (moduleExclusionPattern.matches(sourceProjectPath).not() && sourceProjectPath != ":") {
+            // Skip the Gradle root project path ":" to avoid rendering a stray colon node.
+            // Path placeholders (no build script and no applied plugin) are omitted unless
+            // includeEmptyIntermediateModules is set. Their dependencies are still walked.
+            if (
+                sourceIsModule &&
+                moduleExclusionPattern.matches(sourceProjectPath).not() &&
+                sourceProjectPath != ":"
+            ) {
                 val sourceModule = Module(
                     path = sourceProjectPath,
                     type = projectQuerier.getProjectType(sourceProjectPath, customModuleTypes),
@@ -119,14 +132,16 @@ internal object ProjectParser {
                     moduleExclusionPattern = moduleExclusionPattern,
                 )
                 deps.forEach { targetProject ->
-                    registerDependency(
-                        sourceProjectPath = sourceProjectPath,
-                        targetProjectPath = targetProject,
-                        projectGraph = projectGraph,
-                        configName = config.name,
-                        customModuleTypes = customModuleTypes,
-                        projectQuerier = projectQuerier,
-                    )
+                    if (sourceIsModule && includeProject(targetProject)) {
+                        registerDependency(
+                            sourceProjectPath = sourceProjectPath,
+                            targetProjectPath = targetProject,
+                            projectGraph = projectGraph,
+                            configName = config.name,
+                            customModuleTypes = customModuleTypes,
+                            projectQuerier = projectQuerier,
+                        )
+                    }
                     if (showTransitiveDependencies) {
                         parseModuleDeps(targetProject)
                     }

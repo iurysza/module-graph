@@ -131,6 +131,14 @@ abstract class CreateModuleGraphTask : DefaultTask() {
 
     @get:Input
     @get:Option(
+        option = "includeEmptyIntermediateModules",
+        description = "Whether to render intermediate folders that have no build script and no applied plugin",
+    )
+    @get:Optional
+    abstract val includeEmptyIntermediateModules: Property<Boolean>
+
+    @get:Input
+    @get:Option(
         option = "showTransitiveDependencies",
         description = "Whether to include transitive project dependencies in the graph",
     )

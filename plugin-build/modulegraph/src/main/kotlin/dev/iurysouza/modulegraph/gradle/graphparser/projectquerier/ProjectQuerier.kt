@@ -15,4 +15,12 @@ import dev.iurysouza.modulegraph.gradle.graphparser.model.ProjectPath
 internal interface ProjectQuerier {
     fun getProjectType(projectPath: ProjectPath, customModuleTypes: List<ModuleType>): ModuleType
     fun getConfigurations(projectPath: ProjectPath): List<GradleProjectConfiguration>
+
+    /**
+     * Whether [projectPath] is a real module.
+     *
+     * A missing snapshot entry is treated as a real module so dependency targets collected by a
+     * single project are kept. The task does not read another project's files.
+     */
+    fun isConcreteModule(projectPath: ProjectPath): Boolean
 }

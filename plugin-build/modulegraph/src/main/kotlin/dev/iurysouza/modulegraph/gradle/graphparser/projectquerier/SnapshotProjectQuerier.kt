@@ -22,4 +22,6 @@ internal class SnapshotProjectQuerier(
     }
 
     override fun getConfigurations(projectPath: ProjectPath) = infoByPath[projectPath]?.configurations ?: emptyList()
+
+    override fun isConcreteModule(projectPath: ProjectPath): Boolean = infoByPath[projectPath]?.concreteModule ?: true
 }
