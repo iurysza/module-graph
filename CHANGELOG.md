@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/iurysza/module-graph/compare/v0.15.0...v0.16.0) (2026-12-03)
+
+
+### Features
+
+* elide empty intermediate modules from the graph ([#109](https://github.com/iurysza/module-graph/issues/109)) ([8f4f3c3](https://github.com/iurysza/module-graph/commit/8f4f3c3ecf31cb9a82d4867fa37e2679120fbb3f)), closes [#107](https://github.com/iurysza/module-graph/issues/107)
+
 ## [0.15.0](https://github.com/iurysza/module-graph/compare/v0.14.1...v0.15.0) (2026-09-07)
 
 
